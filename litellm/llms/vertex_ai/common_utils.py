@@ -744,6 +744,7 @@ class VertexAITokenCounter(BaseTokenCounter):
         count_tokens_params = {
             "model": model_to_use,
             "contents": contents,
+            "messages": messages,  # For local tokenizer
         }
         count_tokens_params_request.update(count_tokens_params)
         result = await VertexAITokenCounter().acount_tokens(
@@ -751,11 +752,12 @@ class VertexAITokenCounter(BaseTokenCounter):
         )
         
         if result is not None:
+            tokenizer_used = result.get("tokenizer_used", "")
             return TokenCountResponse(
                 total_tokens=result.get("totalTokens", 0),
                 request_model=request_model,
                 model_used=model_to_use,
-                tokenizer_type=result.get("tokenizer_used", ""),
+                tokenizer_type=str(tokenizer_used) if tokenizer_used else "",
                 original_response=result,
             )
         
